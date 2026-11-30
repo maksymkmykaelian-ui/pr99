@@ -1,0 +1,82 @@
+import random
+import time
+
+
+def generate_array(n):
+    return [random.randint(-10000, 10000) for _ in range(n)]
+
+
+def method_1_sort(arr):
+    data = arr.copy()
+    n = len(data)
+    for i in range(n):
+        max_idx = i
+        for j in range(i + 1, n):
+            if data[j] > data[max_idx]:
+                max_idx = j
+        data[i], data[max_idx] = data[max_idx], data[i]
+    return data[5]
+
+
+def method_2_top6_array(arr):
+    top6 = [-10001] * 6
+    for num in arr:
+        if num > top6[5]:
+            top6[5] = num
+            i = 5
+            while i > 0 and top6[i] > top6[i - 1]:
+                top6[i], top6[i - 1] = top6[i - 1], top6[i]
+                i -= 1
+    return top6[5]
+
+
+def method_3_six_max(arr):
+    data = arr.copy()
+    min_val = -10001
+    sixth_max = min_val
+    for _ in range(6):
+        max_val = min_val
+        max_idx = -1
+        for i, val in enumerate(data):
+            if val > max_val:
+                max_val = val
+                max_idx = i
+        sixth_max = max_val
+        data[max_idx] = min_val
+    return sixth_max
+
+
+def measure_method(func, arrays):
+    times = []
+    for arr in arrays:
+        start = time.perf_counter()
+        func(arr)
+        end = time.perf_counter()
+        times.append(round((end - start) * 1000))
+    avg = round(sum(times) / len(times))
+    return f"{avg}({times[0]} {times[1]} {times[2]})"
+
+
+if __name__ == "__main__":
+    sizes = [10_000, 100_000, 1_000_000, 10_000_000, 100_000_000]
+
+    print(
+        f"{'Розмір вхідних даних':<22} | "
+        f"{'Спосіб 1 (Сортування)':<24} | "
+        f"{'Спосіб 2 (Масив)':<22} | "
+        f"{'Спосіб 3 (Макс. елементи)':<25}"
+    )
+    print("-" * 102)
+
+    for size in sizes:
+        test_arrays = [generate_array(size) for _ in range(3)]
+
+        if size <= 10_000:
+            res1 = measure_method(method_1_sort, test_arrays)
+        else:
+            res1 = "> 60000 (O(n^2))"
+
+        res2 = measure_method(method_2_top6_array, test_arrays)
+        res3 = measure_method(method_3_six_max, test_arrays)
+
+        print(f"{size:<22} | {res1:<24} | {res2:<22} | {res3:<25}")
